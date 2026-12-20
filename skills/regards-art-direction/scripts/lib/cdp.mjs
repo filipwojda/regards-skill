@@ -47,8 +47,12 @@ export class Browser {
       throw new Error('No Chrome/Edge/Chromium found. Install one or set CHROME_PATH to its executable.');
     }
     const dir = mkdtempSync(join(tmpdir(), 'ad-chrome-'));
+    // A fresh profile never needs saved passwords or cookies, so it keeps away from the system's
+    // keychain and password store: without these, Chrome started with an unusual HOME or inside a
+    // sandbox can ask macOS for the keychain and put a dialog in front of the person at the screen.
     const args = [
       '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`,
+      '--use-mock-keychain', '--password-store=basic',
       '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars',
       '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
       '--disable-backgrounding-occluded-windows', '--disable-features=Translate,MediaRouter',
